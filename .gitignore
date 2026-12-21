@@ -3,3 +3,4 @@ signature.*
 captures/
 cadre/test/photos/
 __pycache__/
+*.idsig

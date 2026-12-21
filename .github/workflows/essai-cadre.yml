@@ -3,7 +3,7 @@ on:
   push:
     branches: [cadre]
 permissions:
-  contents: read
+  contents: write
 jobs:
   android:
     runs-on: ubuntu-24.04
@@ -34,6 +34,9 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: bash cadre/test/essai.sh
-      - uses: actions/upload-artifact@v4
+      - name: Captures sur une branche temporaire
         if: always()
-        with: { name: captures, path: captures }
+        run: |
+          mkdir /tmp/c && cp captures/* /tmp/c/ && cd /tmp/c && git init -q -b captures && git add -A
+          git -c user.name=essai -c user.email=essai@localhost commit -qm captures
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} captures
