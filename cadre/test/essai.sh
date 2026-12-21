@@ -1,0 +1,36 @@
+#!/bin/bash
+# Essai de l'appli sur un Android 8.1 virtuel réglé comme le cadre (1280 x 800, 1 Go).
+set -x
+cd "$(dirname "$0")"; S=../../captures; mkdir -p $S; P=fr.famille.cadre
+photo() { adb exec-out screencap -p > $S/$1.png; }
+code() { adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell input text "$1"; adb shell input keyevent 66; sleep 1; toucher "Afficher les photos"; }
+toucher() { adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | python3 -c "
+import re,sys
+m=re.search(r'text=\"'+re.escape(sys.argv[1])+r'[^\"]*\".*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',sys.stdin.read())
+a,b,c,d=map(int,m.groups());print((a+c)//2,(b+d)//2)" "$1" | xargs adb shell input tap; }
+adb shell getprop ro.build.version.release
+adb shell wm size 1280x800; adb shell wm density 160; adb shell settings put system accelerometer_rotation 0; sleep 3
+adb logcat -c
+
+echo "== 1. Appli publiée, vrai script Google, code faux"
+adb install -r ../../cadre.apk; adb shell am start -n $P/.Diaporama; sleep 5; photo 1_code
+code FAUXCODE1; sleep 25; photo 2_code_refuse
+adb logcat -d -s Cadre:* | tee $S/reel.txt
+adb uninstall $P
+
+echo "== 2. Même code, album d'essai"
+node serveur.js & sleep 1
+adb install -r /tmp/essai.apk; adb shell am start -n $P/.Diaporama; sleep 4
+code CADRE12345; sleep 12
+for i in 1 2 3 4 5; do photo 3_photo_$i; adb shell input swipe 900 400 200 400 150; sleep 3; done
+adb shell input tap 640 400; sleep 2; photo 4_menu; adb shell input keyevent 4
+adb shell dumpsys meminfo $P | grep -E "TOTAL|Java Heap|Graphics" | tee $S/memoire.txt
+adb shell dumpsys cpuinfo | grep -i famille | tee -a $S/memoire.txt
+adb logcat -d | grep -E "Cadre|FATAL|AndroidRuntime.*$P" | tail -40 | tee $S/journal.txt
+
+echo "== 3. Redémarrage sans réseau"
+kill %1
+adb reboot; adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done; sleep 60
+adb shell dumpsys activity activities | grep -E "mResumedActivity|ResumedActivity" | tee $S/apres_redemarrage.txt
+photo 5_apres_redemarrage
+true

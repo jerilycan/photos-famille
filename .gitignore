@@ -1,0 +1,5 @@
+cadre/out/
+signature.*
+captures/
+cadre/test/photos/
+__pycache__/

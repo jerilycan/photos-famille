@@ -1,0 +1,39 @@
+name: Essai du cadre
+on:
+  push:
+    branches: [cadre]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends aapt apksigner zipalign dalvik-exchange libandroid-23-java python3-pil openjdk-17-jdk-headless
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Version d'essai
+        run: |
+          python3 cadre/test/photos.py
+          cp cadre.apk /tmp/publie.apk
+          openssl rand -hex 16 > signature.mdp
+          keytool -genkeypair -keystore signature.jks -storepass:file signature.mdp -alias cadre -keyalg RSA -validity 30 -dname CN=essai
+          PATH=/usr/bin:$PATH ADRESSE=http://10.0.2.2:8099/exec cadre/build.sh
+          mv cadre.apk /tmp/essai.apk; cp /tmp/publie.apk cadre.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 27
+          target: default
+          arch: x86
+          ram-size: 1024M
+          force-avd-creation: true
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: bash cadre/test/essai.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures, path: captures }
