@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Photos de famille</title>
+<style>
+  /* Le mur du salon des grands-parents : papier peint, et chaque photo accrochée dans un cadre. */
+  @font-face { font-family:Caprasimo; src:url(https://cdn.jsdelivr.net/npm/@fontsource/caprasimo@5.3.1/files/caprasimo-latin-400-normal.woff2) format("woff2"); font-display:swap; }
+  @font-face { font-family:Familjen; font-weight:400; src:url(https://cdn.jsdelivr.net/npm/@fontsource/familjen-grotesk@5.3.1/files/familjen-grotesk-latin-400-normal.woff2) format("woff2"); font-display:swap; }
+  @font-face { font-family:Familjen; font-weight:700; src:url(https://cdn.jsdelivr.net/npm/@fontsource/familjen-grotesk@5.3.1/files/familjen-grotesk-latin-700-normal.woff2) format("woff2"); font-display:swap; }
+  :root { color-scheme:light; --mur:#1d5263; --motif:#286478; --encre:#12333f; --jaune:#f5b82e; --corail:#ef7a5a; --ciel:#a9d3d6; --rouge:#b3261e; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; min-height:100vh; padding:44px 18px 40px; color:var(--encre); font:400 19px/1.45 Familjen, system-ui, sans-serif;
+    background:var(--mur) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23286478' stroke-width='5'%3E%3Ccircle cx='36' cy='36' r='30'/%3E%3Ccircle cx='36' cy='36' r='17'/%3E%3Ccircle cx='0' cy='0' r='9' fill='%23286478'/%3E%3Ccircle cx='72' cy='0' r='9' fill='%23286478'/%3E%3Ccircle cx='0' cy='72' r='9' fill='%23286478'/%3E%3Ccircle cx='72' cy='72' r='9' fill='%23286478'/%3E%3C/svg%3E"); }
+  main { max-width:460px; margin:0 auto; }
+  h1, h2 { font-family:Caprasimo, Georgia, serif; font-weight:400; text-wrap:balance; }
+  h1 { font-size:42px; line-height:1; margin:0 0 14px; }
+  p { margin:0 0 20px; }
+
+  .cadre { position:relative; padding:28px 22px 24px; background:#fff; border:14px solid var(--jaune); box-shadow:0 0 0 2px var(--encre), inset 0 0 0 2px var(--encre), 0 16px 0 -4px rgba(9,32,41,.35); }
+  .cadre > :last-child { margin-bottom:0; }
+  label { display:block; font-weight:700; margin-bottom:6px; }
+  input[type=text] { width:100%; min-height:56px; padding:10px 14px; margin-bottom:18px; font:inherit; color:inherit; background:#fff; border:2px solid var(--encre); border-radius:0; }
+  #code { text-transform:uppercase; letter-spacing:.14em; }
+  button, .choisir { display:block; width:100%; min-height:60px; padding:14px; margin:0; font:inherit; font-size:20px; font-weight:700; text-align:center; color:#fff; background:var(--encre); border:2px solid var(--encre); border-radius:0; cursor:pointer; }
+  button:active, .choisir:active { transform:translateY(2px); }
+  button:disabled { opacity:.55; }
+  .discret .choisir { color:var(--encre); background:#fff; }
+  #fichiers { position:absolute; opacity:0; width:1px; height:1px; }
+  #fichiers:focus-visible + .choisir, button:focus-visible, input:focus-visible { outline:4px solid var(--corail); outline-offset:3px; }
+  progress { display:block; width:100%; height:16px; accent-color:var(--encre); }
+  .erreur { color:var(--rouge); font-weight:700; margin:16px 0 0; }
+
+  h2 { width:fit-content; max-width:100%; margin:56px 0 0; padding:6px 12px 8px; font-size:24px; line-height:1.15; color:#fff; background:var(--mur); }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:34px 18px; align-items:start; margin:44px 0 28px; }
+  .grille:empty { display:none; }
+  .vue { display:grid; place-items:center; min-height:96px; padding:9px; background:#fff; border:9px solid var(--corail); box-shadow:0 0 0 2px var(--encre), inset 0 0 0 2px var(--encre), 0 12px 0 -3px rgba(9,32,41,.35); text-align:center; font-size:16px; }
+  .grille > :nth-child(4n+2) .vue { border-color:var(--ciel); }
+  .grille > :nth-child(4n+3) .vue { border-color:var(--jaune); }
+  .grille > :nth-child(4n) .vue { border-color:#fff; }
+  .vue img { display:block; width:100%; height:auto; }
+  /* Une photo qui n'est pas partie pend de travers. */
+  .rate .vue { border-color:var(--rouge) !important; transform:rotate(-5deg); }
+  .note { margin:20px 0 0; padding:8px 10px; font-size:16px; line-height:1.3; color:var(--encre); background:#fff; overflow-wrap:anywhere; }
+  .rate .note { color:var(--rouge); font-weight:700; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+  .note + .actions { margin-top:8px; }
+  .actions button { flex:1 1 72px; min-height:46px; padding:4px 6px; font-size:16px; color:#fff; background:var(--mur); border-color:#fff; }
+  #envoyer { position:sticky; bottom:16px; z-index:1; min-height:66px; font-size:22px; color:var(--encre); background:var(--jaune); box-shadow:0 0 0 6px var(--mur); }
+  #envoyer:disabled { opacity:1; background:#d9c48c; }
+  @media (max-width:350px) { .grille { grid-template-columns:1fr; } h1 { font-size:36px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="cadre">
+    <h1>Photos de famille</h1>
+    <form id="entree">
+      <p>Envoyez vos photos dans l'album de la famille.</p>
+      <label for="prenom">Votre prénom</label>
+      <input type="text" id="prenom" autocomplete="given-name" maxlength="30" required>
+      <label for="code">Code famille</label>
+      <input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required>
+      <button id="entrer">Continuer</button>
+      <p id="erreurCode" class="erreur" role="alert" hidden></p>
+    </form>
+    <div id="accueil" hidden>
+      <p id="etat" role="status"></p>
+      <progress id="barre" value="0" max="1" aria-label="Envoi des photos" hidden></progress>
+      <div id="choix">
+        <input type="file" id="fichiers" accept="image/*" multiple>
+        <label class="choisir" for="fichiers">Choisir des photos</label>
+      </div>
+    </div>
+  </div>
+  <section id="envoi" hidden>
+    <div id="grille" class="grille"></div>
+    <button id="envoyer" type="button" hidden></button>
+    <div id="bloc" hidden>
+      <h2>Déjà envoyées depuis ce téléphone</h2>
+      <div id="envoyees" class="grille"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Adresse du script, utilisée quand la page est hébergée ailleurs que chez Google.
+  var SCRIPT = 'https://script.google.com/macros/s/AKfycbzTHteUt-ySMeFfF6cSjtezsFGRLL74vPK69zPfIJMLGY28WP-L6TJqHoEcjVtW7gdcSQ/exec';
+  var CHEZ_GOOGLE = !!(window.google && google.script);
+  var COTE_MAX = 2560; // pixels : largement assez pour un cadre ou une impression 13x18
+  var $ = function (id) { return document.getElementById(id); };
+  var code = '', prenom = '', photos = [], occupe = false;
+  var envoyees = [];
+  try { envoyees = JSON.parse(lire('envoyees')) || []; } catch (e) {}
+
+  function lire(cle) { try { return localStorage.getItem(cle) || ''; } catch (e) { return ''; } }
+  function garder(cle, v) { try { localStorage.setItem(cle, v); } catch (e) {} }
+
+  // Sans les comptes Google du téléphone (credentials: 'omit') : évite l'erreur des comptes multiples.
+  async function serveurDistant(fonction, argument) {
+    var rep = await fetch(SCRIPT, { method: 'POST', credentials: 'omit', body: JSON.stringify({ fonction: fonction, argument: argument }) });
+    var r = await rep.json();
+    if (r.erreur) throw new Error(r.erreur);
+    return r.valeur;
+  }
+
+  function serveur(fonction, argument) {
+    if (!CHEZ_GOOGLE) return serveurDistant(fonction, argument);
+    return new Promise(function (ok, ko) {
+      google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fonction](argument);
+    });
+  }
+
+  $('prenom').value = lire('prenom');
+  $('code').value = lire('code');
+  // Le code peut être mis à la fin du lien : .../exec#CODE
+  if (CHEZ_GOOGLE) google.script.url.getLocation(function (lieu) {
+    if (lieu.hash) $('code').value = lieu.hash;
+  });
+  else if (location.hash) $('code').value = location.hash.slice(1);
+
+  $('entree').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('entrer').disabled = true;
+    $('entrer').textContent = 'Vérification…';
+    $('erreurCode').hidden = true;
+    try {
+      if (await serveur('verifierCode', $('code').value)) {
+        code = $('code').value;
+        prenom = $('prenom').value.trim();
+        garder('code', code);
+        garder('prenom', prenom);
+        $('etat').textContent = 'Bonjour ' + prenom + '. Vous pouvez en choisir plusieurs à la fois.';
+        $('entree').hidden = true;
+        $('envoi').hidden = false;
+        $('accueil').hidden = false;
+        dessiner();
+      } else {
+        erreurCode("Ce code n'est pas le bon. Vérifiez-le et réessayez.");
+      }
+    } catch (err) {
+      erreurCode('Connexion impossible. Vérifiez votre réseau et réessayez.');
+    }
+    $('entrer').disabled = false;
+    $('entrer').textContent = 'Continuer';
+  });
+
+  function erreurCode(texte) {
+    $('erreurCode').textContent = texte;
+    $('erreurCode').hidden = false;
+  }
+
+  function attendre(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+
+  // Copie la photo en mémoire. Android échoue parfois au premier essai : on en fait trois.
+  async function lireFichier(fichier) {
+    for (var essai = 1; ; essai++) {
+      try {
+        var octets = await fichier.arrayBuffer();
+        if (octets.byteLength) return octets;
+      } catch (e) {}
+      if (essai === 3) throw new Error('LECTURE');
+      await attendre(essai * 700);
+    }
+  }
+
+  function dessinerToile(source, larg, haut, cote, tours) {
+    var r = Math.min(1, cote / Math.max(larg, haut));
+    var l = Math.round(larg * r), h = Math.round(haut * r);
+    var toile = document.createElement('canvas');
+    toile.width = tours % 2 ? h : l;
+    toile.height = tours % 2 ? l : h;
+    var c = toile.getContext('2d');
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, toile.width, toile.height);
+    c.translate(toile.width / 2, toile.height / 2);
+    c.rotate(tours * Math.PI / 2);
+    c.drawImage(source, -l / 2, -h / 2, l, h);
+    return toile;
+  }
+
+  // Tourne, réduit et convertit en JPEG (retire aussi la position GPS).
+  function convertir(blob, cote, tours, qualite) {
+    return new Promise(function (ok, ko) {
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var toile = dessinerToile(img, img.naturalWidth, img.naturalHeight, cote, tours);
+          var donnees = toile.toDataURL('image/jpeg', qualite);
+          toile.width = toile.height = 0; // libère la mémoire sur iPhone
+          donnees.length > 100 ? ok(donnees) : ko(new Error('MEMOIRE'));
+        } catch (e) { ko(new Error('MEMOIRE')); }
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); ko(new Error('ILLISIBLE')); };
+      img.src = url;
+    });
+  }
+
+  // Dernier recours pour les photos énormes : les ouvrir directement en petit.
+  async function ouvrirEnPetit(blob) {
+    var image;
+    try { image = await createImageBitmap(blob, { resizeWidth: 1600, resizeQuality: 'high' }); }
+    catch (e) { throw new Error('ILLISIBLE'); }
+    var donnees = dessinerToile(image, image.width, image.height, 1600, 0).toDataURL('image/jpeg', 0.88);
+    image.close();
+    return donnees;
+  }
+
+  function estHeic(octets) {
+    return /^ftyp(hei|hev|mif1|msf1)/.test(new TextDecoder('latin1').decode(octets.slice(4, 12)));
+  }
+
+  async function versBlob(donnees) {
+    var t = atob(donnees.split(',')[1]), o = new Uint8Array(t.length);
+    for (var i = 0; i < t.length; i++) o[i] = t.charCodeAt(i);
+    return new Blob([o], { type: 'image/jpeg' });
+  }
+
+  // Convertisseur HEIC, chargé seulement si le téléphone ne sait pas lire une photo.
+  // La conversion se fait sur le téléphone : la photo n'est envoyée à aucun autre site.
+  var convertisseur = null;
+  function chargerConvertisseur() {
+    if (!convertisseur) convertisseur = new Promise(function (ok, ko) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js';
+      s.integrity = 'sha384-f0j56i/85T2+bZ9Y5sSaw7lvxHImEr3LuncAm2tNkfvJdhfcNBPj7ES//QWvXCYC';
+      s.crossOrigin = 'anonymous';
+      s.onload = ok;
+      s.onerror = function () { convertisseur = null; s.remove(); ko(new Error('CONVERTISSEUR')); };
+      document.head.appendChild(s);
+    });
+    return convertisseur;
+  }
+
+  // Lit la photo une seule fois et garde une version réduite, prête à partir.
+  async function preparer(p, fichier) {
+    var octets = await lireFichier(fichier);
+    p.date = datePhoto(octets, fichier);
+    var h = new Uint8Array(await crypto.subtle.digest('SHA-256', octets));
+    p.empreinte = Array.from(h, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    var meme = function (x) { return x.empreinte === p.empreinte; };
+    if (photos.some(meme) || envoyees.some(meme)) return false;
+
+    var blob = new Blob([octets], { type: fichier.type }), donnees;
+    try { donnees = await convertir(blob, COTE_MAX, 0, 0.9); }
+    catch (err) {
+      if (estHeic(octets)) {
+        $('etat').textContent = 'Conversion de la photo, un instant…';
+        await chargerConvertisseur();
+        try { blob = await HeicTo({ blob: blob, type: 'image/jpeg', quality: 0.92 }); }
+        catch (e) { throw new Error('ILLISIBLE'); }
+        donnees = await convertir(blob, COTE_MAX, 0, 0.9);
+      } else {
+        try { donnees = await convertir(blob, 1600, 0, 0.88); }
+        catch (e) { donnees = await ouvrirEnPetit(blob); }
+      }
+    }
+    p.blob = await versBlob(donnees);
+    p.mini = await convertir(p.blob, 320, 0, 0.7);
+    return true;
+  }
+
+  // Jusqu'à 3 essais si le réseau coupe. Le jeton évite d'enregistrer deux fois la même photo.
+  async function envoyerAvecEssais(envoi) {
+    for (var essai = 1; ; essai++) {
+      try { return await serveur('envoyerPhoto', envoi); }
+      catch (err) {
+        if (essai === 3 || /INVALIDE|TROP_LOURDE/.test(String(err && err.message || err))) throw err;
+        await attendre(essai * 1500);
+      }
+    }
+  }
+
+  // Date de prise de vue écrite dans la photo, sinon date du fichier.
+  function datePhoto(octets, fichier) {
+    var texte = new TextDecoder('latin1').decode(octets.slice(0, 131072));
+    var dates = (texte.match(/(19|20)\d\d:[01]\d:[0-3]\d [0-2]\d:[0-5]\d:[0-5]\d/g) || []).sort();
+    if (dates.length) {
+      var n = dates[0].split(/[: ]/).map(Number);
+      var d = new Date(n[0], n[1] - 1, n[2], n[3], n[4], n[5]).getTime();
+      if (d) return d;
+    }
+    return fichier.lastModified;
+  }
+
+  // Le code entre parenthèses sert à retrouver la cause.
+  function raison(err) {
+    var m = String(err && err.message || err);
+    if (m.indexOf('LECTURE') >= 0) return "Photo inaccessible sur ce téléphone. Si elle est dans le cloud, téléchargez-la d'abord. (E1)";
+    if (m.indexOf('ILLISIBLE') >= 0 || m.indexOf('FORMAT_INVALIDE') >= 0) return 'Format non reconnu ou photo abîmée. (E2)';
+    if (m.indexOf('MEMOIRE') >= 0) return 'Pas assez de mémoire. Fermez des onglets et réessayez. (E3)';
+    if (m.indexOf('CONVERTISSEUR') >= 0) return 'Conversion impossible sans réseau. Retirez-la et réessayez. (E4)';
+    if (m.indexOf('CODE_INVALIDE') >= 0) return 'Le code famille a changé. Rechargez la page. (E5)';
+    if (m.indexOf('TROP_LOURDE') >= 0) return 'Photo trop lourde. (E6)';
+    return 'Pas envoyée, problème de connexion. (E7)';
+  }
+
+  function creer(balise, classe, texte) {
+    var e = document.createElement(balise);
+    if (classe) e.className = classe;
+    if (texte) e.textContent = texte;
+    return e;
+  }
+
+  function carte(mini, note, classe, boutons) {
+    var c = creer('div', classe), vue = creer('div', 'vue');
+    if (mini) { var i = creer('img'); i.src = mini; i.alt = 'Photo'; vue.appendChild(i); }
+    else vue.textContent = 'Aperçu impossible';
+    c.appendChild(vue);
+    if (note) c.appendChild(creer('p', 'note', note));
+    var a = creer('div', 'actions');
+    boutons.forEach(function (b) {
+      var bouton = creer('button', 'second', b[0]);
+      bouton.type = 'button';
+      bouton.disabled = occupe;
+      bouton.onclick = b[1];
+      a.appendChild(bouton);
+    });
+    c.appendChild(a);
+    return c;
+  }
+
+  function dessiner() {
+    $('grille').textContent = '';
+    photos.forEach(function (p) {
+      var boutons = [];
+      if (p.mini) boutons.push(['Tourner', function () { tourner(p); }]);
+      boutons.push(['Retirer', function () { photos.splice(photos.indexOf(p), 1); dessiner(); }]);
+      $('grille').appendChild(carte(p.mini, p.note || (p.mini ? '' : p.nom), p.note ? 'rate' : '', boutons));
+    });
+    var n = photos.filter(function (p) { return p.mini; }).length;
+    var echec = photos.some(function (p) { return p.mini && p.note; });
+    $('envoyer').hidden = !n;
+    $('envoyer').disabled = occupe;
+    $('envoyer').textContent = (echec ? 'Réessayer' : 'Envoyer') + (n > 1 ? ' (' + n + ' photos)' : ' (1 photo)');
+    $('choix').hidden = occupe;
+    $('choix').className = photos.length ? 'discret' : '';
+    document.querySelector('.choisir').textContent = photos.length ? "Ajouter d'autres photos" : 'Choisir des photos';
+
+    $('envoyees').textContent = '';
+    $('bloc').hidden = !envoyees.length;
+    envoyees.forEach(function (e) {
+      $('envoyees').appendChild(carte(e.mini, '', '', [['Supprimer', function () { supprimer(e); }]]));
+    });
+  }
+
+  function retenir() {
+    envoyees = envoyees.slice(0, 60);
+    garder('envoyees', JSON.stringify(envoyees));
+  }
+
+  async function tourner(p) {
+    p.tours = (p.tours + 1) % 4;
+    p.mini = await convertir(p.blob, 320, p.tours, 0.7);
+    dessiner();
+  }
+
+  async function ajouter(fichiers) {
+    var doubles = 0;
+    occupe = true;
+    for (var i = 0; i < fichiers.length; i++) {
+      $('etat').textContent = 'Préparation ' + (i + 1) + ' sur ' + fichiers.length + '…';
+      var p = { nom: fichiers[i].name, jeton: String(Date.now()) + Math.random(), tours: 0, mini: '', note: '' };
+      try { if (!await preparer(p, fichiers[i])) { doubles++; continue; } }
+      catch (err) { p.note = raison(err); }
+      photos.push(p);
+      dessiner();
+    }
+    occupe = false;
+    $('etat').textContent =
+      (doubles ? doubles + (doubles > 1 ? ' photos déjà choisies ou envoyées, non ajoutées. ' : " photo déjà choisie ou envoyée, non ajoutée. ") : '') +
+      (photos.length ? "Vérifiez vos photos avant l'envoi." : '');
+    dessiner();
+  }
+
+  async function envoyer() {
+    var liste = photos.filter(function (p) { return p.mini; }), reussies = 0, deja = 0;
+    occupe = true;
+    $('barre').hidden = false;
+    $('barre').max = liste.length;
+    $('barre').value = 0;
+    dessiner();
+    for (var i = 0; i < liste.length; i++) {
+      var p = liste[i];
+      $('etat').textContent = 'Envoi ' + (i + 1) + ' sur ' + liste.length + '. Gardez cette page ouverte.';
+      try {
+        var grande = await convertir(p.blob, COTE_MAX, p.tours, 0.9);
+        var recu = await envoyerAvecEssais({
+          jeton: p.jeton,
+          code: code, prenom: prenom, date: p.date, empreinte: p.empreinte, donnees: grande.split(',')[1]
+        });
+        if (recu.deja) deja++;
+        else {
+          envoyees.unshift({ id: recu.id, cle: recu.cle, mini: p.mini, empreinte: p.empreinte });
+          retenir();
+          reussies++;
+        }
+        photos.splice(photos.indexOf(p), 1);
+      } catch (err) { p.note = raison(err); }
+      $('barre').value = i + 1;
+      dessiner();
+    }
+    occupe = false;
+    $('barre').hidden = true;
+    var rates = liste.length - reussies - deja;
+    $('etat').textContent =
+      (reussies ? 'Merci ! ' + reussies + (reussies > 1 ? ' photos envoyées. ' : ' photo envoyée. ') : '') +
+      (deja ? deja + (deja > 1 ? " photos étaient déjà dans l'album. " : " photo était déjà dans l'album. ") : '') +
+      (rates ? rates + (rates > 1 ? " photos n'ont pas pu partir : elles sont en rouge." : " photo n'a pas pu partir : elle est en rouge.") : '');
+    dessiner();
+  }
+
+  async function supprimer(e) {
+    if (!confirm("Supprimer cette photo de l'album ?")) return;
+    occupe = true;
+    dessiner();
+    try {
+      await serveur('supprimerPhoto', { code: code, id: e.id, cle: e.cle });
+      envoyees.splice(envoyees.indexOf(e), 1);
+      retenir();
+      $('etat').textContent = 'Photo supprimée.';
+    } catch (err) {
+      $('etat').textContent = "La photo n'a pas pu être supprimée. Réessayez.";
+    }
+    occupe = false;
+    dessiner();
+  }
+
+  $('fichiers').addEventListener('change', function () {
+    var choisis = Array.from(this.files);
+    this.value = '';
+    if (choisis.length) ajouter(choisis);
+  });
+  $('envoyer').addEventListener('click', envoyer);
+</script>
+</body>
+</html>
