@@ -1,0 +1,2 @@
+    mResumedActivity: ActivityRecord{718410b u0 fr.famille.cadre/.Diaporama t8}
+  ResumedActivity: ActivityRecord{718410b u0 fr.famille.cadre/.Diaporama t8}

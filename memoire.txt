@@ -1,0 +1,4 @@
+        TOTAL    25497    16596      996        0    23805    20718     3086
+           Java Heap:     2428
+            Graphics:        0
+               TOTAL:    25497       TOTAL SWAP PSS:        0

@@ -1,0 +1,3 @@
+--------- beginning of main
+--------- beginning of system
+12-21 11:20:21.193  2728  2748 I Cadre   : L'album a refusé : CODE_INVALIDE

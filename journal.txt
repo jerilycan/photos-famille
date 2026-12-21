@@ -1,0 +1,2 @@
+12-21 11:20:21.193  2728  2748 I Cadre   : L'album a refusé : CODE_INVALIDE
+12-21 11:21:05.635  3036  3055 I Cadre   : À jour à 11:21, 1 photo(s) non récupérée(s)

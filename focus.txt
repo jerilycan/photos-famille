@@ -1,0 +1,20 @@
+  mCurrentFocus=Window{a392003 u0 fr.famille.cadre/fr.famille.cadre.Diaporama}
+  mFocusedApp=AppWindowToken{95aa54e token=Token{2c0a49b ActivityRecord{795e0aa u0 fr.famille.cadre/.Diaporama t5}}}
+ 11:19:32 up 0 min,  0 users,  load average: 0.35, 0.08, 0.03
+  mCurrentFocus=Window{a392003 u0 fr.famille.cadre/fr.famille.cadre.Diaporama}
+  mFocusedApp=AppWindowToken{95aa54e token=Token{2c0a49b ActivityRecord{795e0aa u0 fr.famille.cadre/.Diaporama t5}}}
+ 11:19:37 up 0 min,  0 users,  load average: 0.32, 0.08, 0.03
+  mCurrentFocus=Window{a392003 u0 fr.famille.cadre/fr.famille.cadre.Diaporama}
+  mFocusedApp=AppWindowToken{95aa54e token=Token{2c0a49b ActivityRecord{795e0aa u0 fr.famille.cadre/.Diaporama t5}}}
+ 11:19:44 up 0 min,  0 users,  load average: 0.30, 0.08, 0.03
+  mCurrentFocus=Window{a392003 u0 fr.famille.cadre/fr.famille.cadre.Diaporama}
+  mFocusedApp=AppWindowToken{95aa54e token=Token{2c0a49b ActivityRecord{795e0aa u0 fr.famille.cadre/.Diaporama t5}}}
+ 11:19:49 up 0 min,  0 users,  load average: 0.27, 0.08, 0.02
+  mCurrentFocus=Window{a392003 u0 fr.famille.cadre/fr.famille.cadre.Diaporama}
+  mFocusedApp=AppWindowToken{95aa54e token=Token{2c0a49b ActivityRecord{795e0aa u0 fr.famille.cadre/.Diaporama t5}}}
+ 11:19:54 up 0 min,  0 users,  load average: 0.25, 0.08, 0.02
+  mCurrentFocus=Window{a392003 u0 fr.famille.cadre/fr.famille.cadre.Diaporama}
+  mFocusedApp=AppWindowToken{95aa54e token=Token{2c0a49b ActivityRecord{795e0aa u0 fr.famille.cadre/.Diaporama t5}}}
+ 11:19:59 up 0 min,  0 users,  load average: 0.23, 0.07, 0.02
+  mCurrentFocus=Window{a392003 u0 fr.famille.cadre/fr.famille.cadre.Diaporama}
+  mCurrentFocus=Window{633ef11 u0 fr.famille.cadre/fr.famille.cadre.Diaporama}
