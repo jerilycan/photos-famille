@@ -3,17 +3,21 @@
 set -x
 cd "$(dirname "$0")"; S=../../captures; mkdir -p $S; P=fr.famille.cadre
 photo() { adb exec-out screencap -p > $S/$1.png; }
-code() { sleep 5; adb shell input tap 640 175; sleep 3; adb shell input text "$1"; sleep 2; photo 0_clavier_$1; adb shell input keyevent 4; sleep 2; toucher "Afficher les photos"; }
+code() { sleep 5; toucher_champ; sleep 3; adb shell dumpsys window windows | grep mCurrentFocus | tee -a $S/focus.txt; adb shell input text "$1"; sleep 2; photo 0_clavier_$1; adb shell input keyevent 4; sleep 2; toucher "Afficher les photos"; }
+toucher_champ() { adb shell uiautomator dump /sdcard/u.xml; adb shell cat /sdcard/u.xml | python3 -c "
+import re,sys
+t=sys.stdin.read(); m=re.search(r'EditText\".*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',t)
+a,b,c,d=map(int,m.groups());print((a+c)//2,(b+d)//2)" | xargs adb shell input tap; }
 toucher() { adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | python3 -c "
 import re,sys
 m=re.search(r'text=\"'+re.escape(sys.argv[1])+r'[^\"]*\".*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',sys.stdin.read())
 a,b,c,d=map(int,m.groups());print((a+c)//2,(b+d)//2)" "$1" | xargs adb shell input tap; }
 adb shell getprop ro.build.version.release
-adb shell wm density 160; adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; adb shell settings put secure immersive_mode_confirmations confirmed; sleep 5; adb shell wm size
+adb shell wm density 160; adb shell settings put system accelerometer_rotation 0; sleep 5; adb shell wm size
 adb logcat -c
 
 echo "== 1. Appli publiée, vrai script Google, code faux"
-adb install -r ../../cadre.apk; adb shell am start -n $P/.Diaporama; sleep 5; photo 1_code
+adb install -r ../../cadre.apk; adb shell am start -n $P/.Diaporama; sleep 5; photo 1_code; for i in 1 2 3 4 5 6; do adb shell dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'; adb shell uptime; sleep 5; done | tee $S/focus.txt; photo 1_code_35s
 code FAUXCODE1; sleep 25; photo 2_code_refuse
 adb logcat -d -s Cadre:* | tee $S/reel.txt
 adb uninstall $P
